@@ -1,0 +1,93 @@
+;
+; Init and Vectors
+;
+	.include	"nesbase/famicom.inc"
+	.include	"nesbase/ppu.inc"
+	.include	"nesbase/oam.inc"
+	.include	"nesbase/vram.inc"
+	.include	"nesbase/irq.inc"
+
+	.import	v_irq, main
+
+	.export	nb_finish
+
+	.segment	"BSS"
+s_vbl_flag:	.res 1
+
+	.segment	"PRGFIXED"
+
+v_nmi:
+	php
+	pha
+
+	lda	#0
+	sta	s_vbl_flag
+
+	lda	g_ppuctrl
+	and	#~(PPUCTRL_NMI_ENABLE)&$FF
+	sta	PPUCTRL		; Disable NMI
+
+	pla
+	plp
+	rti
+
+nb_finish:
+	jsr	spr_finish
+
+	lda	#$01
+	sta	s_vbl_flag
+
+	lda	g_ppuctrl
+	sta	PPUCTRL
+:
+	lda	s_vbl_flag
+	bne	:-		; Spin here until NMI lets us through
+	sta	PPUMASK  ; disable rendering (a is 0 still)
+
+	oam_transfer
+	jsr	vram_queue_poll
+	jsr	ppu_poll
+
+	inc	g_framecnt
+
+	jmp	joypad_poll
+
+v_reset:
+	sei
+
+	ldx	#>g_stack-1
+	txs
+
+	ldx	#%01000000
+	stx	APUFCOUNT	; Disable APU frame IRQ
+
+	ldx	#0
+	stx	DMC_FREQ	; Disable DMC IRQs
+
+	txa  ;  a := x (0)
+@clrmem:
+	sta	$000, x
+	sta	$100, x
+	sta	$200, x
+	sta	$300, x
+	sta	$400, x
+	sta	$500, x
+	sta	$600, x
+	inx
+	bne	@clrmem
+
+	jsr	ppu_init
+	jsr	vram_queue_init
+	jsr	spr_init
+
+	setirq	irq_dummy_isr
+
+	cli
+
+	jsr	nb_finish
+	jmp	main
+
+	.segment "VECTORS"
+	.addr	v_nmi
+	.addr	v_reset
+	.addr	v_irq
