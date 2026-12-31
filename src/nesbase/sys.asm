@@ -22,10 +22,10 @@ v_nmi:
 
 	lda	#0
 	sta	s_vbl_flag
-
+	; Disable NMI
 	lda	g_ppuctrl
 	and	#~(PPUCTRL_NMI_ENABLE)&$FF
-	sta	PPUCTRL		; Disable NMI
+	sta	PPUCTRL
 
 	pla
 	plp
@@ -41,7 +41,7 @@ nb_finish:
 	sta	PPUCTRL
 :
 	lda	s_vbl_flag
-	bne	:-		; Spin here until NMI lets us through
+	bne	:-       ; Spin here until NMI lets us through
 	sta	PPUMASK  ; disable rendering (a is 0 still)
 
 	oam_transfer
@@ -58,13 +58,14 @@ v_reset:
 	ldx	#>g_stack-1
 	txs
 
-	ldx	#%01000000
-	stx	APUFCOUNT	; Disable APU frame IRQ
+	; APU init
+	lda	#%01000000
+	sta	APUFCOUNT       ; Disable APU frame IRQ
+	lda	#0
+	sta	APUSTATUS       ; Mute all channels
+	sta	DMC_FREQ        ; Disable DMC IRQs
 
-	ldx	#0
-	stx	DMC_FREQ	; Disable DMC IRQs
-
-	txa  ;  a := x (0)
+	tax  ;  x = 0
 @clrmem:
 	sta	$000, x
 	sta	$100, x

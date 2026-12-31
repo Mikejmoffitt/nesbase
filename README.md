@@ -64,14 +64,18 @@ Sprite list init, termination, and index management is taken care of. A simple m
 ## vram
 A simple 256-byte VRAM command queue has been provided. It can set the PPU address, repeat a single byte, or copy a string of data (32 bytes max per transfer). This allows the application code to be structured such that basic drawing is not done synchronously with the application logic. Most NES games will end up doing something like this, or having parallel code for "during vdisp" and "during nmi" sections.
 
-## print
-Some rudimentary printing functions are also included, which make use of the VRAM command queue. UTF8 is supported, including hiragana and katakana if the appropriate CHR data is present.
-
 ## temp
 Storage for some zero-page temporary variables (e.g. `temp` or `addr`) are provided. The contents should not be considered precious within these variables, as both application code and nesbase code will use these.
 
 ## header
 The header is assembled in a special segment, using information defined in `config.inc` (part of the project that must be present).
+
+# misc utils
+
+I've got some extra utility code that might be useful, but shouldn't be considered "core" to nesbase. It lives in `nesbase/misc` and can be copied into a project as you see fit.
+
+## print
+A rudimentary UTF-8 printer which make use of the VRAM command queue, at least as far as supporting regular alphanumerics and basic kana.
 
 # todo
 

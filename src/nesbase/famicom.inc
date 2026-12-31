@@ -47,38 +47,76 @@ VRAM_PAL_BG  = $3F00
 VRAM_PAL_SPR = $3F10
 
 ; I/O
+
+; Pulse 1
 APUPU1			= $4000
 SQ1_VOL			= APUPU1 + 0
 SQ1_SWEEP		= APUPU1 + 1
 SQ1_LO			= APUPU1 + 2
 SQ1_HI			= APUPU1 + 3
 
+; Pulse 1/2
+APU_DUTY_MASK           = %11000000  ; 1,2:     duty cycle mask
+APU_LC_HALT             = %00100000  ; 1,2:     env loop / length counter halt
+APU_VOL_CONST           = %00010000  ; 1,2,N:   constant volume flag
+APU_VOL_MASK            = %00001111  ; 1,2,N:   volume / envelope divider
+
+APU_LCC                 = $10000000  ; T:       linear counter control
+APU_TRI_LC_LOAD_MASK    = %01111111  ; T:       linear counter load mask
+
+APU_SWEEP_EN            = %10000000  ; 1,2:     sweep unit enable
+APU_SWEEP_PERIOD_MASK   = %01110000  ; 1,2:     sweep period mask
+APU_SWEEP_NEGATE        = %00001000  ; 1,2:     negate
+APU_SWEEP_SHIFT_MASK    = %00000111  ; 1,2:     shift
+
+APU_LC_MASK             = %11111000  ; 1,2,T,N: length counter load mask
+APU_TIMER_HI_MASK       = %00000111  ; 1,2,T:   timer high mask
+
+; Pulse 2
 APUPU2			= $4004
 SW2_VOL			= APUPU2 + 0
 SW2_SWEEP		= APUPU2 + 1
 SW2_LO			= APUPU2 + 2
 SW2_HI			= APUPU2 + 3
 
+; Field usage matches Pulse 1.
+
+; Triangle
 APUTRI			= $4008
 TRI_LINEAR		= APUTRI + 0
 TRI_LO			= APUTRI + 2
 TRI_HI			= APUTRI + 3
 
+; Noise
 APUNOI			= $400C
 NOISE_VOL		= APUNOI + 0
 NOISE_LO		= APUNOI + 2
 NOISE_HI		= APUNOI + 3
 
+; DMC
 APUDMC			= $4010
 DMC_FREQ		= APUDMC + 0
+DMC_FREQ_RATE_MASK      = %00001111
+DMC_FREQ_LOOP           = %01000000
+DMC_FREQ_IRQ_EN         = %10000000
+
 DMC_RAW			= APUDMC + 1
-DMC_START		= APUDMC + 2
-DMC_LEN			= APUDMC + 3
+DMC_RAW_DATA_MASK       = %011111111
+
+DMC_START		= APUDMC + 2  ; $C000 + (DMC_START * 64)
+DMC_LEN			= APUDMC + 3  ; (L * 16) + 1 bytes
 
 OAMDMA			= $4014
 
-APUSTATUS		= $4015      ; Read
-SND_CHN			= APUSTATUS  ; Write
+APUSTATUS		= $4015      ; 
+
+APUSTATUS_IRQ_FLAG      = %10000000
+
+APUSTATUS_DMC_EN        = %00010000
+APUSTATUS_NOI_EN        = %00001000
+APUSTATUS_TRI_EN        = %00000100
+APUSTATUS_PU2_EN        = %00000010
+APUSTATUS_PU1_EN        = %00000001
 
 JOY1			= $4016  ; Write: strobe
 JOY2			= $4017

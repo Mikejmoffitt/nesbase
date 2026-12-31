@@ -14,7 +14,6 @@
 	.include	"nesbase/vram.inc"
 
 	.include	"nesbase/math.inc"
-	.include	"nesbase/print.inc"
 	.include	"nesbase/macro.inc"
 
 	.include	"nesbase/mapper.inc"

@@ -3,7 +3,7 @@
 ;
 	.include	"nesbase/nesbase.inc"
 
-; -----------------------------------------------------------------------------
+	.include	"print.inc"  ; sample from nesbase/misc
 
 	.export		main
 	.export		v_irq
