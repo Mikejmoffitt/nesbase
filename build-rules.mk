@@ -14,7 +14,7 @@ clean_tools:
 
 # Project Sources.
 $(OUTDIR)/$(ROMNAME): $(OBJECTS_ASM) $(OBJECTS_C) $(CC65)
-	mkdir -p $(@D)
+	$(MKDIR) -p $(@D)
 	@$(BASH) -c 'printf "\t\e[94m[ LNK ]\e[0m $(OBJECTS_ASM) $(OBJECTS_C)\n"'
 	$(LD65) -o $@ $(LDFLAGS) $(OBJECTS_ASM) $(OBJECTS_C)
 
