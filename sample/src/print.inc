@@ -6,9 +6,9 @@
 	.import	print_string_t2
 
 .macro print_calcaddr argx, argy
-	lda	#>(((argx)+((argy)*$20))+$2000)
-	sta	g_vram_t_ptr
 	lda	#<(((argx)+((argy)*$20))+$2000)
+	sta	g_vram_t_ptr
+	lda	#>(((argx)+((argy)*$20))+$2000)
 	sta	g_vram_t_ptr+1
 .endmacro
 

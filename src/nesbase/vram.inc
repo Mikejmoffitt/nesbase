@@ -32,9 +32,9 @@ VRAM_T_POSTINC32 = $40
 
 ; Sets g_vram_t_ptr to the specified constant PPU VRAM address.
 .macro	vram_t_set_ppu_addr addr
-	lda	#addr>>8  ; MSB
+	lda	#(addr)>>8  ; MSB
 	sta	g_vram_t_ptr+1
-	lda	#addr&$FF  ; LSB
+	lda	#(addr)&$FF  ; LSB
 	sta	g_vram_t_ptr
 .endmacro
 
@@ -66,7 +66,7 @@ VRAM_T_POSTINC32 = $40
 .macro	vram_t_fill addr, value, bytes, vertical
 	vram_t_set_ppu_addr addr
 	lda	#value
-	sta	#g_vram_t_fill_data
+	sta	g_vram_t_fill_data
 	.if	vertical = 0
 	lda	#(bytes-1)
 	.else
