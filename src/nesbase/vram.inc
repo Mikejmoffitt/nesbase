@@ -1,4 +1,6 @@
 
+VRAM_T_POSTINC32 = $40
+
 ; Initializes buffers and vars for the VRAM queue.
 	.import		vram_queue_init
 
@@ -40,7 +42,7 @@
 	.if	vertical = 0
 	lda	#$00
 	.else
-	lda	#$40
+	lda	#VRAM_T_POSTINC32
 	.endif
 	jsr	vram_queue_set_ppu
 .endmacro
@@ -53,27 +55,33 @@
 	.if	vertical = 0
 	lda	#$00
 	.else
-	lda	#$40
+	lda	#VRAM_T_POSTINC32
 	.endif
 	jsr	vram_queue_set_ppu
 .endmacro
 
 ; Get a handle to a newly allocated VRAM transfer buffer.
 ; The resulting address is loaded into g_vram_t_ptr.w.
-; bytes: immediate
+; bytes: immediate byte count ($01-$40)
 .macro	vram_t_set_buffer bytes
 	lda	#bytes
 	jsr	vram_queue_set_buffer
 .endmacro
 
 ; Fills a region.
-.macro	vram_t_fill addr, value, count
+; bytes: count ($01-$40).
+; vertical: if non-zero, PPU post-increment is 32-bytes (vertical on NT).
+.macro	vram_t_fill addr, value, bytes, vertical
 	lda	#addr >> 8
 	sta	g_vram_t_ptr
 	lda	#addr & $FF
 	sta	g_vram_t_ptr+1
 	lda	#value
 	sta	#g_vram_t_fill_data
-	lda	#count
+	.if	vertical = 0
+	lda	#(bytes-1)
+	.else
+	lda	#(bytes-1)|VRAM_T_POSTINC32
+	.endif
 	jsr	vram_queue_set_repeat
 .endmacro

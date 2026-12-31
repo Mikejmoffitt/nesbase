@@ -17,8 +17,7 @@ s_vbl_flag:	.res 1
 	.segment	"PRGFIXED"
 
 v_nmi:
-	php
-	pha
+	irq_pushall
 
 	lda	#0
 	sta	s_vbl_flag
@@ -27,9 +26,13 @@ v_nmi:
 	and	#~(PPUCTRL_NMI_ENABLE)&$FF
 	sta	PPUCTRL
 
-	pla
-	plp
+	jsr	nmi_routine_dispatch
+
+	irq_popall
 	rti
+
+nmi_routine_dispatch:
+	jmp	(g_nmiaddr)
 
 nb_finish:
 	jsr	spr_finish
@@ -44,9 +47,13 @@ nb_finish:
 	bne	:-       ; Spin here until NMI lets us through
 	sta	PPUMASK  ; disable rendering (a is 0 still)
 
+	sei
+
 	oam_transfer
 	jsr	vram_queue_poll
 	jsr	ppu_poll
+
+	cli
 
 	inc	g_framecnt
 
@@ -81,7 +88,8 @@ v_reset:
 	jsr	vram_queue_init
 	jsr	spr_init
 
-	setirq	irq_dummy_isr
+	setirq	irq_dummy
+	setnmi	nmi_dummy
 
 	cli
 
