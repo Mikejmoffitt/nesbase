@@ -5,7 +5,7 @@
 # Toolchain and tools.
 $(CC65):
 	$(MKDIR) -p $(TOOLCHAIN)
-	-git clone git@github.com:cc65/cc65 $(TOOLCHAIN)
+	-git clone https://github.com/cc65/cc65 $(TOOLCHAIN)
 	cd $(TOOLCHAIN) && git reset --hard 4ceb10ef988298f4011d6d9039ff061bd65b60d1
 	$(MAKE) -j$(nproc) -C $(TOOLCHAIN)
 
