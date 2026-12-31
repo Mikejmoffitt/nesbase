@@ -7,7 +7,7 @@
 
 	.export		joypad_poll
 
-	.segment	"BSS"
+	.segment	"STACK"
 g_pad_now:	.res 2
 g_pad_prev:	.res 2
 g_pad_pos:	.res 2

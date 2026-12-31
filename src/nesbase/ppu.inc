@@ -1,6 +1,6 @@
 	.import	ppu_init, ppu_poll, ppu_pal_load
 
-	.import		g_ppumask, g_ppumask_en, g_ppuctrl
+	.importzp	g_ppumask, g_ppumask_en, g_ppuctrl
 	.import		g_ppu_sx, g_ppu_sy
 	.importzp	g_framecnt
 

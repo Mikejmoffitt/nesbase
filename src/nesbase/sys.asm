@@ -9,9 +9,11 @@
 
 	.import	v_irq, main
 
+	.import	g_stack_tail
+
 	.export	nb_finish
 
-	.segment	"BSS"
+	.segment	"STACK"
 s_vbl_flag:	.res 1
 
 	.segment	"PRGFIXED"
@@ -62,7 +64,7 @@ nb_finish:
 v_reset:
 	sei
 
-	ldx	#>g_stack-1
+	ldx	#<(g_stack_tail-1)
 	txs
 
 	; APU init

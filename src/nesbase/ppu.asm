@@ -3,7 +3,7 @@
 ;
 	.export		ppu_init, ppu_poll, ppu_pal_load
 
-	.export		g_ppumask, g_ppumask_en, g_ppuctrl
+	.exportzp	g_ppumask, g_ppumask_en, g_ppuctrl
 	.export		g_ppu_sx, g_ppu_sy
 	.export		g_pal_dirty, g_pal
 	.exportzp	g_framecnt
@@ -12,19 +12,17 @@
 	.include	"nesbase/temp.inc"
 	.include	"nesbase/vram.inc"
 
-; Copies of nominal ppumask and ppuctrl values.
-	.segment	"BSS"
+	.segment	"ZEROPAGE"
 g_ppumask:	.res 1
 g_ppumask_en:	.res 1
 g_ppuctrl:	.res 1
+g_framecnt:	.res 1
+
+	.segment	"STACK"  ; abuse! abuse! but, memory is precious!
 g_ppu_sx:	.res 1
 g_ppu_sy:	.res 1
-
 g_pal_dirty:	.res 1
 g_pal:		.res $20
-
-	.segment	"ZEROPAGE"
-g_framecnt:	.res 1
 
 	.segment	"PRGFIXED"
 

@@ -28,7 +28,7 @@ VRAM_T_POSTINC32 = $40
 	.import		vram_queue_set_repeat
 
 	.importzp	g_vram_t_ptr
-	.importzp	g_vram_t_fill_data
+	.import		g_vram_t_fill_data
 
 ; Prepare a VRAM transfer buffer.
 ; addr: immediate PPU address

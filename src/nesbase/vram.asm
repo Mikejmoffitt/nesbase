@@ -2,9 +2,9 @@
 	.include	"nesbase/ppu.inc"
 	.include	"nesbase/temp.inc"
 
-	.exportzp	g_vram_t_write_idx
+	.exportzp	s_vram_t_write_idx
 	.exportzp	g_vram_t_ptr
-	.exportzp	g_vram_t_fill_data
+	.export		g_vram_t_fill_data
 
 	.export		vram_queue_init, vram_queue_poll
 	.export		vram_queue_set_ppu
@@ -31,16 +31,17 @@ VRAM_OP_PPU_HIGHBIT_MASK = $1F
 VRAM_OP_DATA_COUNT_MASK = $3F
 VRAM_TRANSFER_MAX_BYTES = $40
 
-	.segment	"ZEROPAGE"
-g_vram_t_write_idx:	.res 1
-s_vram_t_mode:		.res 1  ; 0 = data copy; 1 = data fill
-; Arguments
-g_vram_t_ptr:		.res 2
-g_vram_t_fill_data:	.res 1
+VRAM_BUFFER_BYTES = $50
 
-	.segment	"BSS"
-	.align	$100
-s_vram_t_buffer:	.res $100
+	.segment	"ZEROPAGE"
+s_vram_t_write_idx:	.res 1
+s_vram_t_mode:		.res 1  ; 0 = data copy; 1 = data fill
+g_vram_t_ptr:		.res 2
+
+	.segment	"STACK"
+; Arguments
+g_vram_t_fill_data:	.res 1
+s_vram_t_buffer:	.res VRAM_BUFFER_BYTES
 
 	.segment	"PRGFIXED"
 
@@ -52,7 +53,7 @@ s_vram_t_buffer:	.res $100
 vram_queue_poll:
 	ldx	#$00
 @outer:
-	cpx	g_vram_t_write_idx
+	cpx	s_vram_t_write_idx
 	beq	@finished
 
 	; Read the next thing in the buffer
@@ -142,7 +143,7 @@ vram_queue_poll:
 	; fall-through to init to clear out write index.
 vram_queue_init:
 	lda	#$00
-	sta	g_vram_t_write_idx
+	sta	s_vram_t_write_idx
 	rts
 
 ;-------------------------------------------------------------------------------
@@ -161,8 +162,8 @@ vram_queue_set_ppu:
 	; fall-through
 vram_queue_set_ppu_int:
 	; Check that two bytes are available in the queue.
-	ldx	g_vram_t_write_idx
-	cpx	#$100-2
+	ldx	s_vram_t_write_idx
+	cpx	#VRAM_BUFFER_BYTES-2
 	bcs	vram_queue_err
 
 	sta	s_vram_t_buffer, x
@@ -170,7 +171,7 @@ vram_queue_set_ppu_int:
 	lda	g_vram_t_ptr+1
 	sta	s_vram_t_buffer, x
 	inx
-	stx	g_vram_t_write_idx
+	stx	s_vram_t_write_idx
 
 	clc
 	rts
@@ -184,20 +185,21 @@ vram_queue_err:
 vram_queue_set_buffer:
 	; Space check
 	tax
-	eor	#$FF
-	cmp	g_vram_t_write_idx  ; if a >= write index, no space
+	sec
+	sbc	#VRAM_BUFFER_BYTES
+	cmp	s_vram_t_write_idx  ; if a >= write index, no space
 	bcc	vram_queue_err
 	txa
 
 	; Move to the next byte
-	ldx	g_vram_t_write_idx
+	ldx	s_vram_t_write_idx
 	and	#VRAM_OP_DATA_COUNT_MASK  ; Count limit
 	sec
 	sbc	#$01
 	sta	s_vram_t_buffer, x
 
 	; Set buffer address
-	txa	; A = X = g_vram_t_write_idx offset @ length field
+	txa	; A = X = s_vram_t_write_idx offset @ length field
 	sec	; Free +1 to point to data field
 	adc	#<s_vram_t_buffer  ; LSB of buffer base
 	sta	g_vram_t_ptr
@@ -210,7 +212,7 @@ vram_queue_set_buffer:
 	sec	; Free +1 again
 	adc	#$01
 	adc	s_vram_t_buffer, x  ; Add length of buffer
-	sta	g_vram_t_write_idx
+	sta	s_vram_t_write_idx
 
 	clc
 	rts
@@ -222,8 +224,8 @@ vram_queue_set_buffer:
 ; Set g_vram_t_ptr to the PPU address.
 vram_queue_set_repeat:
 	; capacity check
-	ldx	g_vram_t_write_idx
-	cpx	#$100-4  ; four bytes for addr + count + data
+	ldx	s_vram_t_write_idx
+	cpx	#VRAM_BUFFER_BYTES-4  ; four bytes for addr + count + data
 	bcs	vram_queue_err
 
 	tay
@@ -235,7 +237,7 @@ vram_queue_set_repeat:
 	ora	#VRAM_OP_ADDRSET|VRAM_OP_PPU_DATAREPT
 	ora	g_temp  ; bring in autoinc component
 
-	jsr	vram_queue_set_ppu_int  ; x := g_vram_t_write_idx
+	jsr	vram_queue_set_ppu_int  ; x := s_vram_t_write_idx
 
 	; Store byte count
 	tya
@@ -247,7 +249,7 @@ vram_queue_set_repeat:
 	sta	s_vram_t_buffer, x
 	inx
 
-	stx	g_vram_t_write_idx
+	stx	s_vram_t_write_idx
 
 	clc
 	rts
