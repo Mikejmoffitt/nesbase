@@ -148,7 +148,8 @@ vram_queue_init:
 
 ;-------------------------------------------------------------------------------
 
-
+; g_vram_t_ptr:   LSB
+; g_vram_t_ptr+1: MSB
 
 
 
@@ -157,7 +158,7 @@ vram_queue_init:
 vram_queue_set_ppu:
 	and	#VRAM_OP_PPU_POSTINC32  ; Allow post-inc setting through
 	ora	#VRAM_OP_ADDRSET  ; Mark as PPU address command
-	ora	g_vram_t_ptr
+	ora	g_vram_t_ptr+1  ; bring in MSB
 	and	#~($20)&$FF  ; mask out $20 from PPU address; it is implied
 	; fall-through
 vram_queue_set_ppu_int:
@@ -166,9 +167,11 @@ vram_queue_set_ppu_int:
 	cpx	#VRAM_BUFFER_BYTES-2
 	bcs	vram_queue_err
 
+	; Store MSB
 	sta	s_vram_t_buffer, x
 	inx
-	lda	g_vram_t_ptr+1
+	; LSB
+	lda	g_vram_t_ptr
 	sta	s_vram_t_buffer, x
 	inx
 	stx	s_vram_t_write_idx
@@ -232,7 +235,7 @@ vram_queue_set_repeat:
 	and	#VRAM_OP_PPU_POSTINC32  ; allow autoinc bit only
 	sta	g_temp  ; autoinc part
 
-	lda	g_vram_t_ptr
+	lda	g_vram_t_ptr+1  ; MSB
 	and	#VRAM_OP_PPU_HIGHBIT_MASK  ; mask PPU address, allow autoinc bit through
 	ora	#VRAM_OP_ADDRSET|VRAM_OP_PPU_DATAREPT
 	ora	g_temp  ; bring in autoinc component

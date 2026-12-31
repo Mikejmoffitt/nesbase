@@ -30,28 +30,20 @@ VRAM_T_POSTINC32 = $40
 	.importzp	g_vram_t_ptr
 	.import		g_vram_t_fill_data
 
+; Sets g_vram_t_ptr to the specified constant PPU VRAM address.
+.macro	vram_t_set_ppu_addr addr
+	lda	#addr>>8  ; MSB
+	sta	g_vram_t_ptr+1
+	lda	#addr&$FF  ; LSB
+	sta	g_vram_t_ptr
+.endmacro
+
 ; Prepare a VRAM transfer buffer.
 ; addr: immediate PPU address
 ; vertical: if non-zero, PPU post-increment is 32-bytes (vertical on NT).
+; g_vram_t_ptr is clobbered to store the PPU destination address.
 .macro	vram_t_set_ppu addr, vertical
-	; Set up a data buffer destined for PPU address $2001 (1, 1).
-	lda	#addr >> 8
-	sta	g_vram_t_ptr
-	lda	#addr & $FF
-	sta	g_vram_t_ptr+1
-	.if	vertical = 0
-	lda	#$00
-	.else
-	lda	#VRAM_T_POSTINC32
-	.endif
-	jsr	vram_queue_set_ppu
-.endmacro
-
-.macro	vram_t_set_ppu_xy argx, argy, vertical
-	lda	#>(((argx)+((argy)*$20))+$2000)
-	sta	g_vram_t_ptr
-	lda	#<(((argx)+((argy)*$20))+$2000)
-	sta	g_vram_t_ptr+1
+	vram_t_set_ppu_addr addr
 	.if	vertical = 0
 	lda	#$00
 	.else
@@ -72,10 +64,7 @@ VRAM_T_POSTINC32 = $40
 ; bytes: count ($01-$40).
 ; vertical: if non-zero, PPU post-increment is 32-bytes (vertical on NT).
 .macro	vram_t_fill addr, value, bytes, vertical
-	lda	#addr >> 8
-	sta	g_vram_t_ptr
-	lda	#addr & $FF
-	sta	g_vram_t_ptr+1
+	vram_t_set_ppu_addr addr
 	lda	#value
 	sta	#g_vram_t_fill_data
 	.if	vertical = 0

@@ -39,6 +39,9 @@ nmi_routine_dispatch:
 nb_finish:
 	jsr	spr_finish
 
+	lda	g_ppumask_en
+	beq	@skip_nmi_wait
+
 	lda	#$01
 	sta	s_vbl_flag
 
@@ -47,6 +50,7 @@ nb_finish:
 :
 	lda	s_vbl_flag
 	bne	:-       ; Spin here until NMI lets us through
+@skip_nmi_wait:
 	sta	PPUMASK  ; disable rendering (a is 0 still)
 
 	sei
