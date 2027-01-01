@@ -11,7 +11,10 @@
 	.export		spr_init, spr_draw, spr_finish
 
 	.export		g_oam
-	.exportzp	g_oam_idx
+	.export		g_oam_y, g_oam_tile, g_oam_attr, g_oam_x
+	.exportzp	g_oam_idx, g_oam_rem
+
+SPR_COUNT = 64
 
 ; -----------------------------------------------------------------------------
 	.include	"nesbase/famicom.inc"
@@ -19,26 +22,42 @@
 	.include	"nesbase/temp.inc"
 
 	.segment	"ZEROPAGE"
-g_oam_idx:		.res	1
+g_oam_idx:              .res 1  ; offset into sprite table.
+g_oam_rem:              .res 1  ; reloaded to SPR_COUNT at frame start.
 
 	.segment	"OAM_LIST"
 g_oam:			.res $100
+g_oam_y    = g_oam
+g_oam_tile = g_oam+1
+g_oam_attr = g_oam+2
+g_oam_x    = g_oam+3
 
 	.segment	"PRGFIXED"
 
 spr_finish:
 	; Hide remaining sprites for this frame
 	lda	#$FF
+	ldy	g_oam_rem
 	ldx	g_oam_idx
 sprite_hide_all_sub:
 @spr_hide_top:
+	
 	sta	g_oam, x
 	inx
 	inx
 	inx
 	inx
+
+	dey
 	bne	@spr_hide_top
-	stx	g_oam_idx
+	lda	g_framecnt
+	asl
+	asl
+	asl
+	asl
+	sta	g_oam_idx
+	lda	#SPR_COUNT
+	sta	g_oam_rem
 	rts
 
 spr_init:
