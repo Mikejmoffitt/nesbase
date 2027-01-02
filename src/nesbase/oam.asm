@@ -35,13 +35,12 @@ g_oam_x    = g_oam+3
 	.segment	"PRGFIXED"
 
 spr_finish:
-	; Hide remaining sprites for this frame
-	lda	#$FF
 	ldy	g_oam_rem
 	ldx	g_oam_idx
+
 sprite_hide_all_sub:
-@spr_hide_top:
-	
+	lda	#$FF  ; sprite Y constant
+:
 	sta	g_oam, x
 	inx
 	inx
@@ -49,7 +48,8 @@ sprite_hide_all_sub:
 	inx
 
 	dey
-	bne	@spr_hide_top
+	bne	:-
+	; Stagger sprite insert index by frame count*16
 	lda	g_framecnt
 	asl
 	asl
@@ -62,7 +62,9 @@ sprite_hide_all_sub:
 
 spr_init:
 	ldx	#$00
-	beq	sprite_hide_all_sub
+	stx	g_oam_idx
+	ldy	#SPR_COUNT
+	jmp	sprite_hide_all_sub
 
 ; -----------------------------------------------------------------------------
 ; The sprite drawing functions are replicated four times to account for
