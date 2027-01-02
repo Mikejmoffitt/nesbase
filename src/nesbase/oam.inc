@@ -4,6 +4,30 @@
 	.importzp	g_oam_idx
 	.importzp	g_oam_rem
 
+; Tile
+
+; For 8x8 sprites, g_oam_tile is just the tile number.
+; The pattern table comes from PPUCTRL bit 3.
+
+; For 8x16 sprites, bit 0 selects the pattern table ($0000 or $1000) and
+; the 7 bits select the tile.
+
+; 76543210
+; ttttttt. Tile index
+; .......p pattern table page (1 = $1000)
+
+; Attributes
+
+; 76543210
+; y....... vertical reflect
+; .x...... horizontal reflect
+; ..p..... priority (1 = behind background)
+; ......cc palette color (can just write 0-7; upper bits are harmless)
+
+OAM_VF = $80  ; vert flip
+OAM_HF = $40  ; horiz flip
+OAM_PR = $20  ; low priority
+
 ;
 ; Manual Sprite Manipulation
 ;
